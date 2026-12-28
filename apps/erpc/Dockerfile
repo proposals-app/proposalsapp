@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# eRPC proxy in front of dRPC for the rindexer; see apps/erpc/erpc.yaml.
+# eRPC proxy with keyless upstreams for the rindexer; see apps/erpc/erpc.yaml.
 #
 # The upstream image is distroless (no shell, curl or wget), so the static
 # binary is copied onto Alpine to allow a container health check.
