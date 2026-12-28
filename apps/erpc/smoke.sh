@@ -10,7 +10,7 @@ rpc() {
     jq -ce 'if .error then error(.error.message) else .result end'
 }
 
-# Each historical window crosses two split boundaries. Pin the ordered log
+# Each historical window exceeds the split threshold. Pin the ordered log
 # contents agreed by independent providers, excluding provider-specific fields.
 check_logs() {
   local chain=$1 address=$2 start=$3 expected=$4 params digest

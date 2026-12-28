@@ -11,9 +11,10 @@ RUN apk add --no-cache ca-certificates wget \
     && adduser -D -u 10000 -G appgroup appuser
 COPY --from=erpc /erpc-server /usr/local/bin/erpc-server
 COPY apps/erpc/erpc.yaml /app/erpc.yaml
+COPY apps/erpc/health.sh /app/health.sh
 USER appuser:appgroup
 WORKDIR /app
 EXPOSE 4000 4001
-HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-    CMD wget -q -O /dev/null http://127.0.0.1:4000/healthcheck || exit 1
+HEALTHCHECK --interval=15s --timeout=10s --start-period=60s --retries=3 \
+    CMD ["sh", "/app/health.sh"]
 CMD ["erpc-server", "--require-config", "--config", "/app/erpc.yaml"]

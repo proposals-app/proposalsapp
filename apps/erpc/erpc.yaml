@@ -19,7 +19,7 @@ projects:
     networkDefaults:
       evm:
         # Keep room for dependency-ordered catch-up requests. Normal indexer
-        # windows are 2,000 blocks. Bound concurrency across larger splits.
+        # windows include both endpoints (2,000 + 1 blocks).
         getLogsMaxAllowedRange: 1000000
         getLogsSplitOnError: true
         getLogsSplitConcurrency: 4
@@ -45,7 +45,7 @@ projects:
 
     upstreamDefaults:
       evm:
-        getLogsAutoSplittingRangeThreshold: 2000
+        getLogsAutoSplittingRangeThreshold: 2001
       failsafe:
         - matchMethod: "*"
           # Retry at network level so another provider gets a chance within
@@ -56,10 +56,10 @@ projects:
     upstreams:
       - id: pocket-ethereum
         endpoint: https://eth.api.pocket.network
-        rateLimitBudget: pocket
+        rateLimitBudget: pocket-ethereum
         evm:
           chainId: 1
-          statePollerInterval: 15s
+          statePollerInterval: 20s
 
       # Flashbots serves historical logs but restricts contract calls.
       - id: flashbots-ethereum
@@ -79,16 +79,18 @@ projects:
 
       - id: pocket-arbitrum
         endpoint: https://arb-one.api.pocket.network
-        rateLimitBudget: pocket
+        rateLimitBudget: pocket-arbitrum
         evm:
           chainId: 42161
-          statePollerInterval: 5s
+          statePollerInterval: 20s
 
       - id: arbitrum-one
         endpoint: https://arb1.arbitrum.io/rpc
         rateLimitBudget: arbitrum
         evm:
           chainId: 42161
+          # The sequencer RPC does not implement eth_syncing.
+          skipSyncingCheck: true
           statePollerInterval: 5s
 
       # PublicNode rejects historical log ranges without a personal token.
@@ -110,11 +112,18 @@ projects:
 
 rateLimiters:
   budgets:
-    - id: pocket
+    # Pocket advertises 60 requests per minute per chain. Leave headroom
+    # for pollers and differences between local and provider reset times.
+    - id: pocket-ethereum
       rules:
         - method: "*"
-          maxCount: 20
-          period: 1s
+          maxCount: 48
+          period: 1m
+    - id: pocket-arbitrum
+      rules:
+        - method: "*"
+          maxCount: 48
+          period: 1m
     - id: flashbots
       rules:
         - method: "*"
@@ -123,7 +132,7 @@ rateLimiters:
     - id: arbitrum
       rules:
         - method: "*"
-          maxCount: 6
+          maxCount: 15
           period: 1s
     - id: publicnode
       rules:
