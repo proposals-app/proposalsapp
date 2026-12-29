@@ -1,9 +1,8 @@
 //! Per-network eth_getLogs block range limits.
 //!
-//! The defaults fit the dRPC free plan used directly (at most 100 blocks per
-//! eth_getLogs). Behind the eRPC proxy in apps/erpc, which splits ranges into
-//! 100-block requests and runs them concurrently, larger ranges index faster;
-//! set `ETHEREUM_MAX_BLOCK_RANGE` / `ARBITRUM_MAX_BLOCK_RANGE` to raise them.
+//! Keep conservative defaults for direct endpoints. The eRPC proxy splits
+//! larger historical ranges configured via ETHEREUM_MAX_BLOCK_RANGE and
+//! ARBITRUM_MAX_BLOCK_RANGE.
 
 use alloy::primitives::U64;
 

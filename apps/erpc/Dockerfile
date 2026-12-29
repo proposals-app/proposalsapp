@@ -3,7 +3,7 @@
 #
 # The upstream image is distroless (no shell, curl or wget), so the static
 # binary is copied onto Alpine to allow a container health check.
-FROM ghcr.io/erpc/erpc:0.4.0 AS erpc
+FROM ghcr.io/erpc/erpc:0.7.0 AS erpc
 
 FROM alpine:3.22
 RUN apk add --no-cache ca-certificates wget \

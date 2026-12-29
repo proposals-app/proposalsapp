@@ -42,7 +42,8 @@ async fn create_shadow_client(
             .unwrap(),
     );
     create_client(
-        rpc_url,
+        "shadow",
+        &[rpc_url.to_owned()],
         chain_id,
         compute_units_per_second,
         max_block_range,
@@ -64,8 +65,9 @@ pub async fn get_ethereum_provider_cache() -> Arc<JsonRpcCachedProvider> {
             let chain_state_notification = None;
 
             create_client(
-                &public_read_env_value("ETHEREUM_NODE_URL")
-                    .unwrap_or("ETHEREUM_NODE_URL".to_string()),
+                "ethereum",
+                &[public_read_env_value("ETHEREUM_NODE_URL")
+                    .expect("ETHEREUM_NODE_URL is required")],
                 1,
                 Some(300),
                 Some(max_block_range(
@@ -94,8 +96,9 @@ pub async fn get_arbitrum_provider_cache() -> Arc<JsonRpcCachedProvider> {
             let chain_state_notification = None;
 
             create_client(
-                &public_read_env_value("ARBITRUM_NODE_URL")
-                    .unwrap_or("ARBITRUM_NODE_URL".to_string()),
+                "arbitrum",
+                &[public_read_env_value("ARBITRUM_NODE_URL")
+                    .expect("ARBITRUM_NODE_URL is required")],
                 42161,
                 Some(500),
                 Some(max_block_range(
