@@ -119,10 +119,12 @@ rateLimiters:
         - method: "*"
           maxCount: 48
           period: 1m
+    # Limit Arbitrum log traffic to half the upstream allowance.
+    # Reserve capacity for head tracking and state polls.
     - id: pocket-arbitrum
       rules:
         - method: "*"
-          maxCount: 48
+          maxCount: 30
           period: 1m
     - id: flashbots
       rules:
